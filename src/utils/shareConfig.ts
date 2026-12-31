@@ -10,6 +10,7 @@ interface SharePayload {
     p: string[]; // paragraphs
     s: string; // signature
     st: string; // songTitle
+    yt?: string; // youtubeId
   };
   ph?: Array<{
     src: string;
@@ -55,6 +56,7 @@ export function buildShareUrl(
       p: config.paragraphs,
       s: config.signature,
       st: config.songTitle,
+      yt: config.youtubeId,
     },
     ph: urlPhotos.map((p) => ({
       src: p.src,
@@ -97,6 +99,7 @@ export function parseShareHash(): {
           : DEFAULT_LETTER_CONFIG.paragraphs,
       signature: parsed.c.s || DEFAULT_LETTER_CONFIG.signature,
       songTitle: parsed.c.st || DEFAULT_LETTER_CONFIG.songTitle,
+      youtubeId: parsed.c.yt || DEFAULT_LETTER_CONFIG.youtubeId,
       unlockTimestamp: TARGET_2027_TIMESTAMP,
     };
 
@@ -136,6 +139,7 @@ export function generateDefaultsTsContent(
     paragraphs: config.paragraphs,
     signature: config.signature,
     songTitle: config.songTitle,
+    youtubeId: config.youtubeId,
     customAudioName: '',
   };
 

@@ -16,6 +16,7 @@ import {
 import { DEFAULT_LETTER_CONFIG, DEFAULT_PHOTOS } from '../data/defaults';
 import { LetterConfig, MemoryPhoto } from '../types';
 import { buildShareUrl, generateDefaultsTsContent } from '../utils/shareConfig';
+import { extractYouTubeId } from './BackgroundYouTubeAudio';
 
 interface CustomizeDrawerProps {
   isOpen: boolean;
@@ -57,6 +58,9 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
   >('photos');
   const [uploadStatus, setUploadStatus] = useState<string>('');
   const [photoUrlInput, setPhotoUrlInput] = useState<string>('');
+  const [youtubeInput, setYoutubeInput] = useState<string>(
+    config.youtubeId ? `https://youtu.be/${config.youtubeId}` : ''
+  );
   const [copiedShareUrl, setCopiedShareUrl] = useState<boolean>(false);
   const [skippedLocalCount, setSkippedLocalCount] = useState<number>(0);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -441,6 +445,8 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
                     <p className="text-xs text-[#A7A198] mt-0.5">
                       {config.customAudioName
                         ? `আপনার আপলোড করা অডিও: ${config.customAudioName}`
+                        : config.youtubeId
+                        ? `ব্যাকগ্রাউন্ড ইউটিউব অডিও (ভিডিও ছাড়া শুধু গান) · ID: ${config.youtubeId}`
                         : 'বিল্ট-ইন সফট রোমান্টিক পিয়ানো ও স্ট্রিংস মেলোডি'}
                     </p>
                   </div>
@@ -461,6 +467,42 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
                 />
               </div>
 
+              <div>
+                <label className="block text-xs text-[#B8B2A8] mb-1.5">
+                  ইউটিউব গানের লিংক (শুধু ব্যাকগ্রাউন্ড অডিও বাজবে)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={youtubeInput}
+                    onChange={(e) => setYoutubeInput(e.target.value)}
+                    placeholder="https://youtu.be/..."
+                    className="flex-1 px-3.5 py-2 rounded-lg bg-white/[0.04] border border-white/12 text-xs text-[#FAF7F2] focus:outline-none focus:border-rose-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = extractYouTubeId(youtubeInput);
+                      if (!id) {
+                        setUploadStatus('সঠিক ইউটিউব লিংক দিন');
+                        window.setTimeout(() => setUploadStatus(''), 2000);
+                        return;
+                      }
+                      onUpdateConfig({
+                        ...config,
+                        youtubeId: id,
+                        customAudioName: '',
+                      });
+                      setUploadStatus('ব্যাকগ্রাউন্ড গান সেট হয়েছে');
+                      window.setTimeout(() => setUploadStatus(''), 2000);
+                    }}
+                    className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/16 border border-white/15 text-xs font-medium text-[#FAF7F2] whitespace-nowrap cursor-pointer"
+                  >
+                    সেট করুন
+                  </button>
+                </div>
+              </div>
+
               <div className="pt-2 space-y-3">
                 <input
                   ref={audioInputRef}
@@ -475,7 +517,7 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors cursor-pointer"
                 >
                   <Music className="w-4 h-4" />
-                  <span>নিজেদের প্রিয় গান (MP3) আপলোড করুন</span>
+                  <span>অথবা MP3 গান আপলোড করুন</span>
                 </button>
 
                 {config.customAudioName && (
@@ -485,7 +527,7 @@ export const CustomizeDrawer: React.FC<CustomizeDrawerProps> = ({
                     className="ml-3 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-white/12 text-xs text-[#D7D2CA] hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>বিল্ট-ইন রোমান্টিক সুর ব্যবহার করুন</span>
+                    <span>ইউটিউব ব্যাকগ্রাউন্ড গানে ফিরুন</span>
                   </button>
                 )}
               </div>

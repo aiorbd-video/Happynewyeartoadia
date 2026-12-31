@@ -14,6 +14,7 @@ export interface LetterConfig {
   signature: string;
   lockedTeaser: string;
   songTitle: string;
+  youtubeId: string;
   customAudioName: string;
   unlockTimestamp: number;
 }

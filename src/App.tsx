@@ -13,6 +13,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { BackgroundSlideshow } from './components/BackgroundSlideshow';
+import { BackgroundYouTubeAudio } from './components/BackgroundYouTubeAudio';
 import { CelebrationCanvas } from './components/CelebrationCanvas';
 import { CountdownVault } from './components/CountdownVault';
 import { CustomizeDrawer } from './components/CustomizeDrawer';
@@ -69,6 +70,7 @@ export default function App() {
 
   const [isPlayingMusic, setIsPlayingMusic] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(0.7);
+  const [youtubeFailed, setYoutubeFailed] = useState<boolean>(false);
   const [fireworksEnabled, setFireworksEnabled] = useState<boolean>(true);
   const [fireworkBurstCount, setFireworkBurstCount] = useState<number>(0);
   const musicEngineRef = useRef<RomanticMusicEngine | null>(null);
@@ -123,6 +125,15 @@ export default function App() {
   }, [isSlideshowPlaying, photos.length]);
 
   const isActuallyUnlocked = now >= config.unlockTimestamp;
+  const prevUnlockedRef = useRef<boolean>(isActuallyUnlocked);
+  useEffect(() => {
+    if (!prevUnlockedRef.current && isActuallyUnlocked) {
+      setFireworksEnabled(true);
+      setFireworkBurstCount((c) => c + 1);
+    }
+    prevUnlockedRef.current = isActuallyUnlocked;
+  }, [isActuallyUnlocked]);
+
   const showUnlockedLetter = isActuallyUnlocked || isPreviewMode;
 
   const timeLeft = useMemo(
@@ -130,7 +141,14 @@ export default function App() {
     [config.unlockTimestamp, now]
   );
 
+  const useYouTubeAudio =
+    Boolean(config.youtubeId) && !config.customAudioName && !youtubeFailed;
+
   const handleToggleMusic = useCallback(async () => {
+    if (useYouTubeAudio) {
+      setIsPlayingMusic((prev) => !prev);
+      return;
+    }
     const engine = musicEngineRef.current;
     if (!engine) return;
     if (engine.getIsPlaying()) {
@@ -140,6 +158,27 @@ export default function App() {
       await engine.play();
       setIsPlayingMusic(true);
     }
+  }, [useYouTubeAudio]);
+
+  const handleYouTubeFallback = useCallback(() => {
+    setYoutubeFailed(true);
+    if (isPlayingMusic && musicEngineRef.current) {
+      void musicEngineRef.current.play();
+    }
+  }, [isPlayingMusic]);
+
+  const handleYouTubeTitleDetected = useCallback((ytTitle: string) => {
+    setConfig((prev) => {
+      if (
+        prev.songTitle === 'আমাদের প্রিয় রোমান্টিক গান' ||
+        prev.songTitle === 'অভিমান ভোলার সুর — Midnight Piano Ballad'
+      ) {
+        const updated = { ...prev, songTitle: ytTitle };
+        saveLetterConfig(updated);
+        return updated;
+      }
+      return prev;
+    });
   }, []);
 
   const handleVolumeChange = (nextVol: number) => {
@@ -148,6 +187,9 @@ export default function App() {
   };
 
   const handleUpdateConfig = (next: LetterConfig) => {
+    if (next.youtubeId !== config.youtubeId) {
+      setYoutubeFailed(false);
+    }
     setConfig(next);
     saveLetterConfig(next);
   };
@@ -247,10 +289,12 @@ export default function App() {
   const handleClearCustomAudio = async () => {
     await clearCustomAudioFromDB();
     musicEngineRef.current?.setCustomAudio(null);
+    musicEngineRef.current?.stop();
+    setYoutubeFailed(false);
     handleUpdateConfig({
       ...config,
       customAudioName: '',
-      songTitle: 'অভিমান ভোলার সুর — Midnight Piano Ballad',
+      songTitle: 'আমাদের প্রিয় রোমান্টিক গান',
     });
   };
 
@@ -263,6 +307,15 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col text-[#F5F2EE] bg-[#070709]">
+      {/* Hidden background audio player for YouTube track (audio only, no video UI) */}
+      <BackgroundYouTubeAudio
+        videoId={config.youtubeId || 'glVOUI3EZ2A'}
+        isPlaying={isPlayingMusic}
+        volume={volume}
+        disabled={Boolean(config.customAudioName) || youtubeFailed}
+        onFallbackNeeded={handleYouTubeFallback}
+        onTitleDetected={handleYouTubeTitleDetected}
+      />
       {/* Full-bleed background couple moments slideshow */}
       <BackgroundSlideshow photos={photos} activeIndex={activeSlideIndex} />
       <CelebrationCanvas
@@ -288,20 +341,24 @@ export default function App() {
               href="#letter"
               className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
-              চিঠি
+              {showUnlockedLetter ? 'চিঠি' : 'কাউন্টডাউন'}
             </a>
-            <a
-              href="#memories"
-              className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              মুহূর্তগুলো
-            </a>
-            <a
-              href="#promises"
-              className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              প্রতিশ্রুতি
-            </a>
+            {showUnlockedLetter && (
+              <>
+                <a
+                  href="#memories"
+                  className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                >
+                  মুহূর্তগুলো
+                </a>
+                <a
+                  href="#promises"
+                  className="hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                >
+                  প্রতিশ্রুতি
+                </a>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setIsCustomizeOpen(true)}
@@ -420,13 +477,12 @@ export default function App() {
             timeLeft={timeLeft}
             isPlayingMusic={isPlayingMusic}
             onToggleMusic={() => void handleToggleMusic()}
-            onOpenCustomize={() => setIsCustomizeOpen(true)}
           />
         )}
 
         {/* Current Background Photo Caption & Quick Slide Strip */}
         {photos[activeSlideIndex] && (
-          <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 -mt-8 pb-6">
+          <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 -mt-8 pb-10">
             <div className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-[#0F0F14]/70 backdrop-blur-md border border-white/10 text-xs text-[#D7D2CA]">
               <div className="min-w-0">
                 <span className="text-[#A7A198] mr-2">
@@ -465,26 +521,29 @@ export default function App() {
           </div>
         )}
 
-        {/* Background Slideshow Gallery & Lightbox */}
-        <MemoriesSection
-          photos={photos}
-          activeSlideIndex={activeSlideIndex}
-          isSlideshowPlaying={isSlideshowPlaying}
-          onToggleSlideshow={() => setIsSlideshowPlaying((p) => !p)}
-          onPrevSlide={() =>
-            setActiveSlideIndex(
-              (prev) => (prev - 1 + photos.length) % photos.length
-            )
-          }
-          onNextSlide={() =>
-            setActiveSlideIndex((prev) => (prev + 1) % photos.length)
-          }
-          onSelectSlide={(index) => setActiveSlideIndex(index)}
-          onUploadFiles={handleUploadPhotos}
-        />
+        {/* Gallery & Promises stay completely locked until 00:00 01-01-2027 */}
+        {showUnlockedLetter && (
+          <>
+            <MemoriesSection
+              photos={photos}
+              activeSlideIndex={activeSlideIndex}
+              isSlideshowPlaying={isSlideshowPlaying}
+              onToggleSlideshow={() => setIsSlideshowPlaying((p) => !p)}
+              onPrevSlide={() =>
+                setActiveSlideIndex(
+                  (prev) => (prev - 1 + photos.length) % photos.length
+                )
+              }
+              onNextSlide={() =>
+                setActiveSlideIndex((prev) => (prev + 1) % photos.length)
+              }
+              onSelectSlide={(index) => setActiveSlideIndex(index)}
+              onUploadFiles={handleUploadPhotos}
+            />
 
-        {/* Quiet Promises for 2027 */}
-        <PromisesSection />
+            <PromisesSection />
+          </>
+        )}
       </main>
 
       {/* Quiet Editorial Footer */}

@@ -143,8 +143,8 @@ export const UnlockedLetter: React.FC<UnlockedLetterProps> = ({
           {reconciliationStatus === 'pending' && (
             <div>
               <p className="text-sm sm:text-base text-[#FAF7F2] font-medium">
-                নতুন বছর ২০২৭-এর এই প্রথম প্রহরে, সব অভিমান ভুলে আমার হাতটা কি
-                আবার ধরবে?
+                নতুন বছর ২০২৭-এর এই প্রথম প্রহরে, সব অভিমান ভুলে ব্লকটা খুলে দিয়ে
+                আমার হাতটা কি আবার ধরবে?
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <button
@@ -153,7 +153,7 @@ export const UnlockedLetter: React.FC<UnlockedLetterProps> = ({
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"
                 >
                   <Heart className="w-4 h-4 shrink-0" />
-                  <span>অভিমান ভুলে গেলাম · শুভ নববর্ষ ২০২৭</span>
+                  <span>অভিমান ভুলে গেলাম · আনব্লক করছি · শুভ নববর্ষ ২০২৭</span>
                 </button>
                 <button
                   type="button"
@@ -175,11 +175,11 @@ export const UnlockedLetter: React.FC<UnlockedLetterProps> = ({
                   </div>
                   <div>
                     <h2 className="text-base sm:text-lg font-medium text-[#FAF7F2]">
-                      ধন্যবাদ আমার সব অভিমান বোঝার জন্য
+                      ধন্যবাদ অভিমান ভুলে ফিরে আসার জন্য
                     </h2>
                     <p className="mt-1.5 text-sm text-[#DDD7CE] leading-relaxed">
-                      ২০২৭-এর শুরুটা এর চেয়ে সুন্দর আর হতে পারত না। কথা দিলাম,
-                      এই বছরটা শুধু আমাদের ভালোবাসা, শান্তি আর হাসির হবে।
+                      ২০২৭-এর শুরুটা এর চেয়ে সুন্দর আর হতে পারত না। এখনই একটা
+                      ছোট্ট মেসেজ দাও—আমি সারারাত তোমার মেসেজের অপেক্ষায় বসে আছি।
                     </p>
                   </div>
                 </div>
@@ -203,8 +203,8 @@ export const UnlockedLetter: React.FC<UnlockedLetterProps> = ({
                     যতবার বলবে, ততবারই তোমার মান ভাঙাবো
                   </h2>
                   <p className="mt-1.5 text-sm text-[#DDD7CE] leading-relaxed">
-                    তোমার অভিমানের চেয়ে আমার ভালোবাসা কখনোই ছোট নয়। আজকের সব
-                    আদর আর ভালোবাসা শুধু তোমার জন্যই জমা রইলো।
+                    তোমার অভিমানের চেয়ে আমার ভালোবাসা কখনোই ছোট নয়। শুধু ব্লকটা
+                    খুলে দাও, বাকি সব মান আমি নিজে কথা বলে ভাঙিয়ে দেব।
                   </p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <button
@@ -223,7 +223,7 @@ export const UnlockedLetter: React.FC<UnlockedLetterProps> = ({
                       onClick={() => onUpdateStatus('forgiven')}
                       className="px-4 py-2 rounded-lg border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] text-xs sm:text-sm text-[#FAF7F2] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      এবার সত্যিই মাফ করলাম
+                      আচ্ছা আনব্লক করে মাফ করলাম
                     </button>
                   </div>
                 </div>
